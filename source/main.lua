@@ -4,8 +4,7 @@ local Active = false
 local CurrentTool = nil
 
 local TOOL_NAMES = {
-    "\217\131\217\132\216\168\216\180\217\135 \217\135\217\138\217\132\217\136\217\131\217\138\216\170\217\138", 
-    "\217\131\217\132\216\168\216\180\217\135 \217\135\217\138\217\132\217\136\217\131\217\138\216\170\217\135",
+    "\217\131\217\132\216\168\216\180\217\135 \217\135\217\138\217\132\217\136\217\131\217\138\216\170\217\135", 
     "\217\131\217\132\216\168\216\180\216\169 \217\131\216\177\217\136\217\133\217\138",
     "\217\131\217\132\216\168\216\180\216\169 \216\168\216\167\216\170\217\133\216\167\217\134",
     "\217\131\217\132\216\168\216\180\216\169 \216\167\217\132\217\134\216\182\216\167\217\133",
@@ -72,10 +71,16 @@ local ExitBtn = createBtn("الخروج من اللعبة", UDim2.new(0, 8, 0, 1
 local function acquireTool()
     for _, name in ipairs(TOOL_NAMES) do
         for _, p in ipairs(Players:GetPlayers()) do
+            -- البحث في الحقيبة أولاً
             if p.Backpack and p.Backpack:FindFirstChild(name) then 
                 local tool = p.Backpack[name]
                 tool.Parent = LocalPlayer.Character
                 return tool 
+            -- البحث في يد اللاعب إذا كان ممسكاً بها
+            elseif p.Character and p.Character:FindFirstChild(name) then
+                local tool = p.Character[name]
+                tool.Parent = LocalPlayer.Character
+                return tool
             end
         end
     end
@@ -95,9 +100,16 @@ StealBtn.MouseButton1Click:Connect(function()
         
         if not alreadyHas then
             for _, p in ipairs(Players:GetPlayers()) do
-                if p ~= LocalPlayer and p.Backpack and p.Backpack:FindFirstChild(name) then 
-                    p.Backpack[name].Parent = LocalPlayer.Backpack
-                    break 
+                if p ~= LocalPlayer then
+                    -- فحص حقيبة اللاعب الآخر
+                    if p.Backpack and p.Backpack:FindFirstChild(name) then 
+                        p.Backpack[name].Parent = LocalPlayer.Backpack
+                        break 
+                    -- فحص يد اللاعب الآخر (شخصيته) إذا كان ماسك الكلبشة
+                    elseif p.Character and p.Character:FindFirstChild(name) then
+                        p.Character[name].Parent = LocalPlayer.Backpack
+                        break
+                    end
                 end
             end
         end
